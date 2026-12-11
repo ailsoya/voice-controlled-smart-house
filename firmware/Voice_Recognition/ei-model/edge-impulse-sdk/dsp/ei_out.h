@@ -28,32 +28,25 @@
  * either express or implied. See the License for the specific language governing
  * permissions, disclaimers and limitations under the License.
  */
-// Generated on: 02.11.2026 14:10:03
+#ifndef __EI_OUT__H__
+#define __EI_OUT__H__
 
-#ifndef tflite_learn_1139491_3_GEN_H
-#define tflite_learn_1139491_3_GEN_H
+#include "edge-impulse-sdk/porting/ei_logging.h"
 
-#include "edge-impulse-sdk/tensorflow/lite/c/common.h"
+namespace ei {
+class out_t {
+    ei::matrix_t* matrix;
+    uint32_t count = 0;
+public:
+    out_t(ei::matrix_t* m) : matrix(m) {}
+    void push_back(float value) {
+        if (count >= matrix->rows * matrix->cols) {
+            EI_LOGE("Output matrix overflow: count=%d, rows=%d, cols=%d", count, matrix->rows, matrix->cols);
+        } else {
+            matrix->buffer[count++] = value;
+        }
+    }
+};
+} // namespace ei
 
-// Sets up the model with init and prepare steps.
-TfLiteStatus tflite_learn_1139491_3_init( void*(*alloc_fnc)(size_t,size_t) );
-// Returns the input tensor with the given index.
-TfLiteStatus tflite_learn_1139491_3_input(int index, TfLiteTensor* tensor);
-// Returns the output tensor with the given index.
-TfLiteStatus tflite_learn_1139491_3_output(int index, TfLiteTensor* tensor);
-// Runs inference for the model.
-TfLiteStatus tflite_learn_1139491_3_invoke();
-//Frees memory allocated
-TfLiteStatus tflite_learn_1139491_3_reset( void (*free)(void* ptr) );
-
-
-// Returns the number of input tensors.
-inline size_t tflite_learn_1139491_3_inputs() {
-  return 1;
-}
-// Returns the number of output tensors.
-inline size_t tflite_learn_1139491_3_outputs() {
-  return 1;
-}
-
-#endif
+#endif // #define __EI_OUT__H__
