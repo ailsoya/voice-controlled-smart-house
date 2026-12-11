@@ -82,7 +82,6 @@ using namespace ei;
 #define ADV_LED_PWM_FREQUENCY       (1)
 
 #define MIC_GAIN                    20      // 0.5 dB steps, range -24..21
-#define RECORD_SECONDS              2u
 
 #define WINDOW_SAMPLES              (EI_CLASSIFIER_RAW_SAMPLE_COUNT)
 #define RECORD_SAMPLES              24000u   // 1.5 s
@@ -336,7 +335,7 @@ static void print_percent(float v)
 
 static void voice_recognition_init(void)
 {
-    cyhal_gpio_init(CYBSP_USER_LED, CYHAL_GPIO_DIR_OUTPUT, CYHAL_GPIO_DRIVE_STRONG, CYBSP_LED_STATE_OFF);
+    cyhal_gpio_init(CYBSP_LED_RGB_GREEN, CYHAL_GPIO_DIR_OUTPUT, CYHAL_GPIO_DRIVE_STRONG, CYBSP_LED_STATE_OFF);
     cyhal_gpio_init(CYBSP_USER_BTN, CYHAL_GPIO_DIR_INPUT, CYHAL_GPIO_DRIVE_PULLUP, CYBSP_BTN_OFF);
     button_cb_data.callback     = button_isr_handler;
     button_cb_data.callback_arg = NULL;
@@ -363,19 +362,6 @@ static void voice_recognition_init(void)
     cyhal_pdm_pcm_start(&pdm_pcm);
 }
 
-// Largest block that malloc can still give (for memory check)
-static size_t largest_free_block(void)
-{
-    size_t lo = 0, hi = 300 * 1024;
-    while (lo < hi)
-    {
-        size_t mid = (lo + hi + 1) / 2;
-        void *p = malloc(mid);
-        if (p) { free(p); lo = mid; } else { hi = mid - 1; }
-    }
-    return lo;
-}
-
 static void voice_task(void *pvParameters)
 {
     (void)pvParameters;
@@ -390,10 +376,10 @@ static void voice_task(void *pvParameters)
         }
         button_flag = false;
 
-        printf("\r\n>>> Listening... (2 s)\r\n");
-        cyhal_gpio_write(CYBSP_USER_LED, CYBSP_LED_STATE_ON);
+        printf("\r\n>>> Listening... (1.5 s)\r\n");
+        cyhal_gpio_write(CYBSP_LED_RGB_GREEN, CYBSP_LED_STATE_ON);
         record_audio();
-        cyhal_gpio_write(CYBSP_USER_LED, CYBSP_LED_STATE_OFF);
+        cyhal_gpio_write(CYBSP_LED_RGB_GREEN, CYBSP_LED_STATE_OFF);
 
         select_loudest_window();
 
@@ -403,8 +389,6 @@ static void voice_task(void *pvParameters)
 
         ei_impulse_result_t ei_result;
         memset(&ei_result, 0, sizeof(ei_result));
-
-        printf("Free heap (largest block): %u bytes\r\n", (unsigned)largest_free_block());
 
         EI_IMPULSE_ERROR err = run_classifier(&signal, &ei_result, false);
         if (err != EI_IMPULSE_OK)
@@ -980,7 +964,7 @@ int main(void)
     }
 
     __enable_irq();
-
+    cyhal_syspm_lock_deepsleep();
     clock_init();
 
     cy_retarget_io_init(CYBSP_DEBUG_UART_TX, CYBSP_DEBUG_UART_RX, CY_RETARGET_IO_BAUDRATE);
