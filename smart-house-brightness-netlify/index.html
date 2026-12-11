@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf4ef">
+<meta name="description" content="Керування LED-стрічкою smart_house через Bluetooth">
+<title>smart_house · LED-пульт</title>
+<link rel="stylesheet" href="./style.css">
+<main>
+  <header class="hero">
+    <div class="brand">smart_house</div>
+    <h1>Світло під контролем</h1>
+    <p class="intro">Керуйте LED-стрічкою прямо з браузера через Bluetooth.</p>
+    <div class="stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+  </header>
+  <section class="panel" aria-label="Керування LED-стрічкою">
+    <div class="connection">
+      <p id="status" role="status" aria-live="polite">Не підключено</p>
+      <p class="device">Плата RGB_Strip</p>
+    </div>
+    <button id="connect" type="button">Підключити плату</button>
+    <fieldset id="colors" disabled>
+      <legend>Оберіть колір</legend>
+      <div class="choices">
+        <button type="button" data-color="red"><span aria-hidden="true"></span>Червоний</button>
+        <button type="button" data-color="green"><span aria-hidden="true"></span>Зелений</button>
+        <button type="button" data-color="blue"><span aria-hidden="true"></span>Синій</button>
+      </div>
+      <div class="brightness">
+        <div class="level"><label for="brightness">Яскравість</label><output id="brightness-value" for="brightness">100%</output></div>
+        <input type="range" id="brightness" min="0" max="100" step="1" value="100">
+      </div>
+      <button type="button" data-color="off">Вимкнути</button>
+    </fieldset>
+    <noscript>Для Bluetooth увімкніть JavaScript.</noscript>
+  </section>
+</main>
+<script type="module" src="./app.mjs"></script>
+</html>
